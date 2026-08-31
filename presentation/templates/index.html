@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="top-actions">
+        <a class="button" href="{{ url_for('main.new_product') }}">+ Nuevo producto</a>
+        <a class="button" href="{{ url_for('main.api_list_products') }}" target="_blank" style="background:#555;">Ver API JSON</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Stock</th><th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in products %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.name }}</td>
+                <td>{{ p.description }}</td>
+                <td>S/ {{ "%.2f"|format(p.price) }}</td>
+                <td>{{ p.stock }}</td>
+                <td>
+                    <a class="button" href="{{ url_for('main.edit_product', product_id=p.id) }}">Editar</a>
+                    <form class="inline" method="POST" action="{{ url_for('main.delete_product', product_id=p.id) }}"
+                          onsubmit="return confirm('¿Eliminar este producto?');">
+                        <button class="button danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">No hay productos registrados.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
