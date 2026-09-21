@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ current_lang }}">
 <head>
     <meta charset="UTF-8">
-    <title>Catálogo de Productos - Arquitectura N-Capas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t('app_title') }} - {{ t('layer_presentation') }} / {{ t('layer_business') }} / {{ t('layer_data') }}</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; background: #f7f7f9; color: #222; }
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 16px; background: #f7f7f9; color: #222; }
+        body.wide { max-width: 1100px; }
         header { margin-bottom: 20px; }
         header h1 { margin-bottom: 4px; }
         header p { color: #666; margin-top: 0; }
@@ -24,13 +26,45 @@
         .form-box { background: #fff; padding: 20px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-width: 500px; }
         .form-box label { display: block; margin-top: 12px; font-weight: bold; }
         .form-box input, .form-box textarea { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+        .table-wrap { overflow-x: auto; }
         footer { margin-top: 30px; font-size: 12px; color: #999; }
+
+        /* --- Cabecera con navegación y menú desplegable de idioma --- */
+        .site-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+        .site-header h1 { margin-top: 0; }
+        nav a { display: inline-block; margin-right: 6px; padding: 6px 12px; border-radius: 4px; color: #2d3e50; text-decoration: none; font-weight: bold; }
+        nav a:hover { background: #e4e8ee; }
+        nav a.active { background: #2d3e50; color: #fff; }
+        .lang-form { display: flex; align-items: center; gap: 8px; }
+        .lang-form label { font-size: 14px; color: #555; }
+        .lang-form select { padding: 6px 10px; font-size: 14px; border: 1px solid #2d3e50; border-radius: 4px; background: #fff; cursor: pointer; }
+        a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #2d6cdf; outline-offset: 2px; }
     </style>
+    {% block head %}{% endblock %}
 </head>
-<body>
-    <header>
-        <h1> Catálogo de Productos</h1>
-          
+<body class="{% block body_class %}{% endblock %}">
+    <header class="site-header">
+        <div>
+            <h1>{{ t('app_title') }}</h1>
+            <nav>
+                <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint in ('main.index', 'main.new_product', 'main.edit_product') }}">{{ t('nav_products') }}</a>
+                <a href="{{ url_for('main.customers') }}" class="{{ 'active' if request.endpoint in ('main.customers', 'main.new_customer') }}">{{ t('nav_customers') }}</a>
+            </nav>
+        </div>
+
+        <!-- Menú desplegable de idioma. Sin JavaScript se envía con el botón OK (noscript). -->
+        <form class="lang-form" method="get" action="{{ url_for('main.set_language') }}">
+            <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+            <label for="lang-select">{{ t('language_label') }}</label>
+            <select id="lang-select" name="lang">
+                {% for code, name in languages.items() %}
+                <option value="{{ code }}" lang="{{ code }}" {{ 'selected' if code == current_lang }}>{{ name }}</option>
+                {% endfor %}
+            </select>
+            <noscript><button class="button" type="submit">OK</button></noscript>
+        </form>
+    </header>
+
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
@@ -42,7 +76,10 @@
     {% block content %}{% endblock %}
 
     <footer>
-        Capas: <b>Presentación</b> (Flask + HTML) → <b>Negocio</b> (ProductService) → <b>Datos</b> (ProductRepository + SQLite)
+        {{ t('footer_layers') }}: <b>{{ t('layer_presentation') }}</b> (Flask + HTML) → <b>{{ t('layer_business') }}</b> (ProductService / CustomerService) → <b>{{ t('layer_data') }}</b> (Repository + SQLite)
     </footer>
+
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

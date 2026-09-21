@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+    <h2>{{ t('title_customers') }}</h2>
+    <div class="top-actions">
+        <a class="button" href="{{ url_for('main.new_customer') }}">{{ t('btn_register_customer') }}</a>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>{{ t('field_id') }}</th><th>{{ t('field_full_name') }}</th><th>{{ t('field_email') }}</th><th>{{ t('field_phone') }}</th><th>{{ t('field_username') }}</th><th>{{ t('field_registered') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for c in customers %}
+            <tr>
+                <td>{{ c.id }}</td>
+                <td>{{ c.full_name }}</td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.phone }}</td>
+                <td>{{ c.username }}</td>
+                <td>{{ c.created_at[:10] }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">{{ t('empty_customers') }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block body_class %}wide{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}">
+{% endblock %}
+
+{% block content %}
+    <h2>{{ t('title_register') }}</h2>
+    <p class="lead">{{ t('register_lead') }}</p>
+
+    <div class="register-layout">
+        <!-- novalidate: la validación la hacen nuestras regex (navegador + servidor), no la de HTML5 -->
+        <div class="form-box">
+            <form id="register-form" method="POST" novalidate data-preserve>
+                {% for f in fields %}
+                {% set name = f.name %}
+                {% set required = rules[name].required if name in rules else True %}
+                <div class="field" data-field="{{ name }}" {% if errors.get(name) %}data-state="bad"{% endif %}>
+                    <label for="f-{{ name }}">
+                        {{ t('field_' ~ name) }}
+                        {% if not required %}<small class="optional">({{ t('label_optional') }})</small>{% endif %}
+                    </label>
+                    <input id="f-{{ name }}" name="{{ name }}" type="{{ f.type }}"
+                           autocomplete="{{ f.autocomplete }}"
+                           {% if f.placeholder %}placeholder="{{ f.placeholder }}"{% endif %}
+                           {% if f.type != 'password' %}value="{{ values.get(name, '') }}"{% endif %}
+                           aria-describedby="hint-{{ name }} err-{{ name }}"
+                           aria-invalid="{{ 'true' if errors.get(name) else 'false' }}"
+                           {% if required %}required{% endif %}>
+                    <p class="hint" id="hint-{{ name }}">{{ t('hint_' ~ name) }}</p>
+                    <p class="error" id="err-{{ name }}" aria-live="polite">{{ errors.get(name, '') }}</p>
+                </div>
+                {% endfor %}
+
+                <div style="margin-top:16px;">
+                    <button class="button" type="submit">{{ t('btn_register') }}</button>
+                    <a class="button" style="background:#999;" href="{{ url_for('main.customers') }}">{{ t('btn_cancel') }}</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Panel didáctico: muestra el regex real de cada campo y si el valor actual coincide -->
+        <aside class="inspector" aria-labelledby="inspector-title">
+            <h3 id="inspector-title">{{ t('inspector_title') }}</h3>
+            <p class="inspector-lead">{{ t('inspector_lead') }}</p>
+            <ul>
+                {% for f in fields if f.name in rules %}
+                <li data-field="{{ f.name }}" data-state="idle">
+                    <div class="inspector-row">
+                        <span>{{ t('field_' ~ f.name) }}</span>
+                        <span class="badge" data-badge>{{ t('status_idle') }}</span>
+                    </div>
+                    <code>{{ rules[f.name].pattern }}</code>
+                </li>
+                {% endfor %}
+            </ul>
+        </aside>
+    </div>
+
+    <script type="application/json" id="register-config">{{ client_config|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}

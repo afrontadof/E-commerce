@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
     <div class="top-actions">
-        <a class="button" href="{{ url_for('main.new_product') }}">+ Nuevo producto</a>
-        <a class="button" href="{{ url_for('main.api_list_products') }}" target="_blank" style="background:#555;">Ver API JSON</a>
+        <a class="button" href="{{ url_for('main.new_product') }}">{{ t('btn_new_product') }}</a>
+        <a class="button" href="{{ url_for('main.api_list_products') }}" target="_blank" style="background:#555;">{{ t('btn_view_api') }}</a>
     </div>
 
+    <div class="table-wrap">
     <table>
         <thead>
             <tr>
-                <th>ID</th><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Stock</th><th>Acciones</th>
+                <th>{{ t('field_id') }}</th><th>{{ t('field_name') }}</th><th>{{ t('field_description') }}</th><th>{{ t('field_price') }}</th><th>{{ t('field_stock') }}</th><th>{{ t('field_actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -20,16 +21,17 @@
                 <td>S/ {{ "%.2f"|format(p.price) }}</td>
                 <td>{{ p.stock }}</td>
                 <td>
-                    <a class="button" href="{{ url_for('main.edit_product', product_id=p.id) }}">Editar</a>
+                    <a class="button" href="{{ url_for('main.edit_product', product_id=p.id) }}">{{ t('btn_edit') }}</a>
                     <form class="inline" method="POST" action="{{ url_for('main.delete_product', product_id=p.id) }}"
-                          onsubmit="return confirm('¿Eliminar este producto?');">
-                        <button class="button danger" type="submit">Eliminar</button>
+                          data-confirm="{{ t('confirm_delete_product') }}">
+                        <button class="button danger" type="submit">{{ t('btn_delete') }}</button>
                     </form>
                 </td>
             </tr>
         {% else %}
-            <tr><td colspan="6">No hay productos registrados.</td></tr>
+            <tr><td colspan="6">{{ t('empty_products') }}</td></tr>
         {% endfor %}
         </tbody>
     </table>
+    </div>
 {% endblock %}

@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 {% block content %}
-    <h2>{{ "Editar producto" if product else "Nuevo producto" }}</h2>
+    <h2>{{ t('title_edit_product') if product else t('title_new_product') }}</h2>
     <div class="form-box">
-        <form method="POST">
-            <label>Nombre</label>
-            <input type="text" name="name" value="{{ product.name if product else '' }}" required>
+        <form method="POST" data-preserve>
+            <label for="p-name">{{ t('field_name') }}</label>
+            <input id="p-name" type="text" name="name" value="{{ product.name if product else '' }}" required>
 
-            <label>Descripción</label>
-            <textarea name="description" rows="3">{{ product.description if product else '' }}</textarea>
+            <label for="p-description">{{ t('field_description') }}</label>
+            <textarea id="p-description" name="description" rows="3">{{ product.description if product else '' }}</textarea>
 
-            <label>Precio</label>
-            <input type="number" step="0.01" name="price" value="{{ product.price if product else '' }}" required>
+            <label for="p-price">{{ t('field_price') }}</label>
+            <input id="p-price" type="number" step="0.01" name="price" value="{{ product.price if product else '' }}" required>
 
-            <label>Stock</label>
-            <input type="number" name="stock" value="{{ product.stock if product else '' }}" required>
+            <label for="p-stock">{{ t('field_stock') }}</label>
+            <input id="p-stock" type="number" name="stock" value="{{ product.stock if product else '' }}" required>
 
             <div style="margin-top:16px;">
-                <button class="button" type="submit">Guardar</button>
-                <a class="button" style="background:#999;" href="{{ url_for('main.index') }}">Cancelar</a>
+                <button class="button" type="submit">{{ t('btn_save') }}</button>
+                <a class="button" style="background:#999;" href="{{ url_for('main.index') }}">{{ t('btn_cancel') }}</a>
             </div>
         </form>
     </div>

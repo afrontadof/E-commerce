@@ -34,6 +34,23 @@ def init_db():
         )
         """
     )
+    # Clientes registrados desde el formulario validado con regex.
+    # COLLATE NOCASE: "Ana@x.com" y "ana@x.com" cuentan como el mismo correo.
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS customers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            full_name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            phone TEXT NOT NULL,
+            dni TEXT NOT NULL UNIQUE,
+            username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            password_hash TEXT NOT NULL,
+            postal_code TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
     conn.commit()
 
     # Datos de ejemplo (solo si la tabla está vacía)

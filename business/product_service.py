@@ -8,14 +8,14 @@ que recibe "inyectado" en el constructor (Dependency Inversion Principle).
 
 De esta forma, la capa de presentación (Flask) nunca habla directamente
 con la base de datos: siempre pasa por aquí.
+
+Nota sobre idiomas: los errores se lanzan con una CLAVE (p. ej.
+"err_price_positive") y no con un texto. La capa de presentación se
+encarga de traducirla (ver business/errors.py).
 """
 
+from business.errors import BusinessRuleError  # noqa: F401  (se re-exporta para las rutas)
 from data.models import Product
-
-
-class BusinessRuleError(Exception):
-    """Se lanza cuando una operación viola una regla de negocio."""
-    pass
 
 
 class ProductService:
@@ -31,7 +31,7 @@ class ProductService:
     def get_product(self, product_id):
         product = self.repository.get_by_id(product_id)
         if product is None:
-            raise BusinessRuleError(f"El producto con id {product_id} no existe.")
+            raise BusinessRuleError("err_product_not_found", id=product_id)
         return product
 
     def create_product(self, name, description, price, stock):
@@ -56,14 +56,14 @@ class ProductService:
     # --- Reglas de negocio internas ---
     def _validate(self, name, price, stock):
         if not name or not name.strip():
-            raise BusinessRuleError("El nombre del producto es obligatorio.")
+            raise BusinessRuleError("err_name_required")
         try:
             if float(price) <= 0:
-                raise BusinessRuleError("El precio debe ser mayor que cero.")
+                raise BusinessRuleError("err_price_positive")
         except (TypeError, ValueError):
-            raise BusinessRuleError("El precio debe ser un número válido.")
+            raise BusinessRuleError("err_price_invalid")
         try:
             if int(stock) < 0:
-                raise BusinessRuleError("El stock no puede ser negativo.")
+                raise BusinessRuleError("err_stock_negative")
         except (TypeError, ValueError):
-            raise BusinessRuleError("El stock debe ser un número entero válido.")
+            raise BusinessRuleError("err_stock_invalid")
