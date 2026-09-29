@@ -25,6 +25,11 @@
   "field_price": "Price",
   "field_stock": "Stock",
   "field_actions": "Actions",
+  "fx_label": "Show prices in",
+  "fx_field_converted": "Converted price",
+  "fx_loading": "Fetching exchange rate…",
+  "fx_updated": "1 PEN = {rate} {cur} · updated: {date} · source: open.er-api.com",
+  "fx_error": "Could not get the exchange rate. Only prices in soles are shown.",
 
   "flash_product_created": "Product created successfully.",
   "flash_product_updated": "Product updated successfully.",

@@ -25,6 +25,11 @@
   "field_price": "Precio",
   "field_stock": "Stock",
   "field_actions": "Acciones",
+  "fx_label": "Ver precios en",
+  "fx_field_converted": "Precio convertido",
+  "fx_loading": "Consultando tipo de cambio…",
+  "fx_updated": "1 PEN = {rate} {cur} · actualizado: {date} · fuente: open.er-api.com",
+  "fx_error": "No se pudo obtener el tipo de cambio. Se muestran solo los precios en soles.",
 
   "flash_product_created": "Producto creado correctamente.",
   "flash_product_updated": "Producto actualizado correctamente.",

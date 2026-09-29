@@ -170,3 +170,23 @@ python -m unittest discover -v
 
 Las pruebas verifican cada regex con valores válidos e inválidos, y el `CustomerService` con un
 repositorio falso en memoria (posible gracias a la inyección de dependencias).
+
+## Diagrama de componentes
+
+![Diagrama de componentes](docs/diagrama_componentes.png)
+
+Fuente editable: `docs/diagrama_componentes.svg`.
+
+## Consumo de un servicio externo desde el front end
+
+La pantalla de productos (`/`) muestra una columna **"Precio convertido"**. El navegador
+llama directamente (con `fetch`) a la API pública de tipo de cambio
+`https://open.er-api.com/v6/latest/PEN` (gratuita, sin API key, con CORS habilitado) y
+convierte los precios en soles a **USD, EUR o BRL** según la moneda elegida.
+
+- **Código:** `presentation/static/js/exchange.js` (capa de presentación; Flask no participa en la llamada).
+- **Caché:** la respuesta se guarda 1 hora en `sessionStorage` para no repetir la consulta.
+- **Robustez:** tiene tiempo límite de 8 s; si el servicio falla o no hay internet, la tabla sigue
+  mostrando los precios en soles y aparece un aviso traducido.
+- **Idiomas:** los textos (`fx_*`) están en `es.json`, `en.json` y `pt.json`; el formato de moneda usa `Intl.NumberFormat`.
+- **Requisito:** el navegador necesita conexión a internet.

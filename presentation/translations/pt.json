@@ -25,6 +25,11 @@
   "field_price": "Preço",
   "field_stock": "Estoque",
   "field_actions": "Ações",
+  "fx_label": "Ver preços em",
+  "fx_field_converted": "Preço convertido",
+  "fx_loading": "Consultando taxa de câmbio…",
+  "fx_updated": "1 PEN = {rate} {cur} · atualizado: {date} · fonte: open.er-api.com",
+  "fx_error": "Não foi possível obter a taxa de câmbio. Apenas os preços em soles são exibidos.",
 
   "flash_product_created": "Produto criado com sucesso.",
   "flash_product_updated": "Produto atualizado com sucesso.",
