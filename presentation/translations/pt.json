@@ -93,5 +93,6 @@
   "err_invalid_credentials": "Usuário ou senha incorretos.",
   "err_token_missing": "Token ausente. Envie o cabeçalho Authorization: Bearer <token>.",
   "err_token_invalid": "O token não é válido.",
-  "err_token_expired": "O token expirou. Faça login novamente."
+  "err_token_expired": "O token expirou. Faça login novamente.",
+  "fx_worker_note": "Preços calculados em um Web Worker (thread separada)"
 }

@@ -50,7 +50,7 @@ E-commerce/
 │   ├── translations/               # Textos por idioma: es.json, en.json, pt.json
 │   ├── static/
 │   │   ├── css/register.css
-│   │   └── js/                     # i18n.js (menú de idioma) y register.js (regex en vivo)
+│   │   └── js/                     # i18n.js, register.js (regex), exchange.js (fetch) y fx-worker.js (Web Worker)
 │   └── templates/
 │       ├── base.html               # Cabecera con menú desplegable de idioma
 │       ├── index.html, form.html   # Productos
@@ -252,3 +252,21 @@ convierte los precios en soles a **USD, EUR o BRL** según la moneda elegida.
   mostrando los precios en soles y aparece un aviso traducido.
 - **Idiomas:** los textos (`fx_*`) están en `es.json`, `en.json` y `pt.json`; el formato de moneda usa `Intl.NumberFormat`.
 - **Requisito:** el navegador necesita conexión a internet.
+
+### Web Worker: conversión de precios en un hilo aparte
+
+La conversión y el formato de los precios **no se calculan en el hilo principal** de la página,
+sino en un **Web Worker** (`presentation/static/js/fx-worker.js`).
+
+- **Flujo:** `exchange.js` obtiene las tasas con `fetch` (llamada asíncrona) y le envía al worker
+  `{ id, rate, currency, lang, prices }` con `postMessage`. El worker convierte cada precio, lo formatea
+  con `Intl.NumberFormat` y responde `{ id, values }`. `exchange.js` solo escribe el resultado en la tabla.
+- **Por qué un worker:** un worker corre en otro hilo, así que la conversión no bloquea la interfaz aunque
+  la lista de productos sea muy grande. No puede tocar el DOM ni `sessionStorage`: por eso la caché y el
+  pintado siguen en `exchange.js`, y el worker solo recibe y devuelve datos.
+- **`id` de petición:** si el usuario cambia de moneda rápido, se descartan las respuestas viejas del worker.
+- **Robustez:** si el worker falla, se muestra el mismo aviso de error de siempre y la tabla conserva los
+  precios en soles.
+- **Cómo verlo:** al convertir, aparece la etiqueta verde *"Precios calculados en un Web Worker"* (solo si el
+  worker respondió). En las herramientas de desarrollo del navegador, `fx-worker.js` aparece en
+  *Sources → Threads* (Chrome) o en *Debugger → Workers* (Firefox).

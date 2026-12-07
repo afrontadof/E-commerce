@@ -93,5 +93,6 @@
   "err_invalid_credentials": "Incorrect username or password.",
   "err_token_missing": "Missing token. Send the header Authorization: Bearer <token>.",
   "err_token_invalid": "The token is not valid.",
-  "err_token_expired": "The token has expired. Please log in again."
+  "err_token_expired": "The token has expired. Please log in again.",
+  "fx_worker_note": "Prices calculated in a Web Worker (separate thread)"
 }
