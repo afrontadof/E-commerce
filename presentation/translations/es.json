@@ -88,5 +88,10 @@
   "err_password_mismatch": "Las contraseñas no coinciden.",
   "err_email_taken": "Ya existe un cliente con este correo.",
   "err_dni_taken": "Ya existe un cliente con este DNI.",
-  "err_username_taken": "Este nombre de usuario ya está en uso."
+  "err_username_taken": "Este nombre de usuario ya está en uso.",
+  "err_credentials_required": "Escribe tu usuario y tu contraseña.",
+  "err_invalid_credentials": "Usuario o contraseña incorrectos.",
+  "err_token_missing": "Falta el token. Envía la cabecera Authorization: Bearer <token>.",
+  "err_token_invalid": "El token no es válido.",
+  "err_token_expired": "El token ha expirado. Inicia sesión de nuevo."
 }

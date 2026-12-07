@@ -45,6 +45,7 @@ E-commerce/
 ├── presentation/                   # CAPA DE PRESENTACIÓN
 │   ├── routes.py                   # Controladores (vistas HTML + API REST)
 │   ├── i18n.py                     # Internacionalización: idioma activo y función t()
+│   ├── auth.py                     # Decorador @jwt_required (lee el Bearer token)
 │   ├── forms.py                    # Cómo se dibuja el formulario de clientes
 │   ├── translations/               # Textos por idioma: es.json, en.json, pt.json
 │   ├── static/
@@ -57,6 +58,7 @@ E-commerce/
 ├── business/                       # CAPA DE NEGOCIO
 │   ├── product_service.py          # Reglas de negocio de productos
 │   ├── customer_service.py         # Reglas de negocio de clientes
+│   ├── auth_service.py             # Login y emisión/validación de tokens JWT
 │   ├── validation_rules.py         # Expresiones regulares de cada campo
 │   └── errors.py                   # Errores con CLAVE de mensaje (sin idioma)
 ├── data/                           # CAPA DE DATOS
@@ -64,8 +66,10 @@ E-commerce/
 │   ├── models.py                   # Entidades Product y Customer
 │   ├── product_repository.py       # CRUD de productos (patrón Repository)
 │   └── customer_repository.py      # Alta y consultas de clientes
+├── scripts/create_demo_user.py     # Crea el cliente demo para probar el login
 └── tests/
-    └── test_customer_validation.py # Pruebas de los regex y del CustomerService
+    ├── test_customer_validation.py # Pruebas de los regex y del CustomerService
+    └── test_auth.py                # Pruebas del login y del Bearer token
 ```
 
 ## Cómo ejecutar
@@ -97,10 +101,12 @@ primera vez que se ejecuta la app, junto con 3 productos de ejemplo.
 - Lista de clientes (`/customers`)
 - Registro de cliente con validación por regex (`/customers/new`)
 - Cambio de idioma (`/language?lang=es|en|pt`), desde el menú desplegable de la cabecera
-- API REST en JSON:
-  - `GET /api/products`
-  - `GET /api/products/<id>`
-  - `POST /api/products`
+- API REST en JSON (protegida con **JWT**, ver sección *Autenticación*):
+  - `POST /api/auth/login` (público: devuelve el token)
+  - `GET /api/auth/me` 🔒
+  - `GET /api/products` 🔒
+  - `GET /api/products/<id>` 🔒
+  - `POST /api/products` 🔒
 
 ## Validaciones de negocio implementadas
 
@@ -162,14 +168,70 @@ distinguir mayúsculas). La contraseña se guarda **hasheada** (`werkzeug.securi
 
 Los patrones usan solo sintaxis que entienden a la vez `re` de Python y `RegExp` de JavaScript.
 
+## Autenticación con JWT (login + Bearer token)
+
+La API REST exige un **JSON Web Token** en todos los endpoints de productos. El flujo es:
+
+```
+1. POST /api/auth/login  {usuario, contraseña}  ->  access_token (JWT firmado, caduca en 30 min)
+2. Cada petición protegida envía:  Authorization: Bearer <access_token>
+3. Sin token / token inválido / token expirado  ->  401 Unauthorized
+```
+
+**Respeta las capas:** `business/auth_service.py` decide si las credenciales y el token son válidos
+(no conoce Flask ni HTTP); `presentation/auth.py` solo lee la cabecera `Authorization` y responde 401.
+Los clientes y sus contraseñas hasheadas son los que ya existían (tabla `customers`).
+
+| Endpoint | Acceso | Descripción |
+|---|---|---|
+| `POST /api/auth/login` | público | Body `{"username": "...", "password": "..."}` (en `username` también vale el correo). 200 con el token, 400 si faltan datos, 401 si las credenciales son incorrectas |
+| `GET /api/auth/me` | 🔒 Bearer | Datos del cliente dueño del token |
+| `GET /api/products`, `GET /api/products/<id>`, `POST /api/products` | 🔒 Bearer | Ahora requieren token |
+
+Las pantallas web (`/`, `/customers`, formularios) no cambian.
+
+**Token:** algoritmo HS256; claims `sub` (id), `username`, `iat`, `exp`. Se rechazan tokens sin `exp`,
+firmados con otra clave, con algoritmo `none` o expirados. Un login fallido devuelve siempre el mismo
+mensaje, exista o no el usuario.
+
+**Configuración (variables de entorno):**
+
+| Variable | Por defecto | Uso |
+|---|---|---|
+| `JWT_SECRET_KEY` | clave de desarrollo (avisa con un warning) | Clave para firmar tokens. **Obligatorio definirla en producción** |
+| `JWT_EXPIRES_MINUTES` | `30` | Vida del token |
+
+**Probarlo con curl:**
+
+```bash
+python -m scripts.create_demo_user          # crea demo_user / Demo#2024 (o registra uno en /customers/new)
+python app.py
+
+# 1) Sin token -> 401
+curl -i http://127.0.0.1:5000/api/products
+
+# 2) Login -> devuelve access_token
+curl -X POST http://127.0.0.1:5000/api/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"username":"demo_user","password":"Demo#2024"}'
+
+# 3) Usar el token
+curl http://127.0.0.1:5000/api/products -H "Authorization: Bearer <access_token>"
+```
+
+Las claves de error (`err_invalid_credentials`, `err_token_missing`, `err_token_invalid`,
+`err_token_expired`, `err_credentials_required`) están traducidas a es/en/pt y se devuelven también en el campo `code`.
+
 ## Pruebas
 
 ```bash
 python -m unittest discover -v
 ```
 
-Las pruebas verifican cada regex con valores válidos e inválidos, y el `CustomerService` con un
-repositorio falso en memoria (posible gracias a la inyección de dependencias).
+Las pruebas verifican cada regex con valores válidos e inválidos, el `CustomerService` con un
+repositorio falso en memoria (posible gracias a la inyección de dependencias) y la autenticación JWT
+(`tests/test_auth.py`: login, token inválido/expirado/sin `exp`/`alg=none`, y el flujo completo contra
+la API con una base de datos temporal).
 
 ## Diagrama de componentes
 

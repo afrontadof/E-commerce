@@ -8,6 +8,7 @@ from business.product_service import ProductService, BusinessRuleError
 from business.validation_rules import CUSTOMER_RULES
 from data.customer_repository import CustomerRepository
 from data.product_repository import ProductRepository
+from presentation.auth import auth_error_response, get_auth_service, get_bearer_token, jwt_required
 from presentation.forms import CUSTOMER_FIELDS
 from presentation.i18n import LANGUAGES, translate
 
@@ -148,14 +149,52 @@ def new_customer():
 # ---------- API REST (JSON) ----------
 # Se expone también como API para mostrar que la misma capa de negocio
 # puede servir tanto a una UI web como a una API REST.
+# Todos los endpoints de productos exigen un Bearer token (JWT):
+#     Authorization: Bearer <token>
+# El token se obtiene en POST /api/auth/login.
+
+@bp.route("/api/auth/login", methods=["POST"])
+def api_login():
+    """Recibe {"username": "...", "password": "..."} y devuelve un token JWT.
+
+    En "username" también se acepta el correo del cliente.
+    """
+    data = request.get_json(silent=True) or {}
+    try:
+        token, expires_in, customer = get_auth_service().login(
+            data.get("username") or data.get("email"), data.get("password")
+        )
+    except BusinessRuleError as e:
+        # Faltan datos -> 400; credenciales incorrectas -> 401
+        return auth_error_response(e, status=400 if e.key == "err_credentials_required" else 401)
+    return jsonify({
+        "access_token": token,
+        "token_type": "Bearer",
+        "expires_in": expires_in,
+        "user": {"id": customer.id, "username": customer.username, "full_name": customer.full_name},
+    })
+
+
+@bp.route("/api/auth/me", methods=["GET"])
+@jwt_required
+def api_me():
+    """Devuelve el cliente dueño del token (sirve para comprobar que el token funciona)."""
+    try:
+        customer = get_auth_service().get_current_customer(get_bearer_token())
+    except BusinessRuleError as e:
+        return auth_error_response(e)
+    return jsonify(customer.to_dict())
+
 
 @bp.route("/api/products", methods=["GET"])
+@jwt_required
 def api_list_products():
     products = service.list_products()
     return jsonify([p.to_dict() for p in products])
 
 
 @bp.route("/api/products/<int:product_id>", methods=["GET"])
+@jwt_required
 def api_get_product(product_id):
     try:
         product = service.get_product(product_id)
@@ -165,6 +204,7 @@ def api_get_product(product_id):
 
 
 @bp.route("/api/products", methods=["POST"])
+@jwt_required
 def api_create_product():
     data = request.get_json(force=True)
     try:
